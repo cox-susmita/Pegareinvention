@@ -2,68 +2,374 @@
   "info": {
     "name": "Pegareinvention - Charging API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "version": "1.0.1",
-    "description": "Collection for GET/POST charging-status and exercise data. Includes examples and required headers/variables."
+    "version": "1.0.2",
+    "description": "Collection for GET/POST charging-status and exercise data endpoints. Includes examples for single vehicle, fleet queries, and error cases. All requests require x-api-key header."
   },
   "item": [
     {
-      "name": "Get Charging Status",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "x-api-key", "value": "{{api_key}}", "type": "text", "description": "API key header (if used)" }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/charging-status?vehicleId={{vehicleId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["charging-status"],
-          "query": [
-            { "key": "vehicleId", "value": "{{vehicleId}}" }
-          ]
-        }
-      },
-      "response": [
+      "name": "GET /charging-status",
+      "item": [
         {
-          "name": "Example 200",
-          "originalRequest": {},
-          "status": "OK",
-          "code": 200,
-          "_body": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"lastUpdated\": \"2025-11-28T09:00:00Z\",\n  \"exerciseData\": { \"distanceMeters\": 1200, \"durationSeconds\": 600, \"lastExerciseAt\": \"2025-11-27T12:34:56Z\" }\n}"
+          "name": "Get Single Vehicle Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "API key for authentication (CIPtoken header equivalent)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/charging-status?vehicleId={{vehicleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["charging-status"],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{vehicleId}}",
+                  "description": "Vehicle ID to query"
+                }
+              ]
+            },
+            "description": "Get current charging status and exercise data for a specific vehicle.\n\n**Success Response (200)**:\n```json\n{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"lastUpdated\": \"2025-11-28T09:00:00Z\",\n  \"stale\": false,\n  \"exerciseData\": {\n    \"distanceMeters\": 1200,\n    \"durationSeconds\": 600,\n    \"lastExerciseAt\": \"2025-11-27T12:34:56Z\"\n  }\n}\n```\n\n**Error Response (404)**:\n```json\n{\n  \"errorCode\": \"NOT_FOUND\",\n  \"message\": \"Vehicle V12345 not found\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK - Vehicle Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/charging-status?vehicleId=V12345",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["charging-status"],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "V12345"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"lastUpdated\": \"2025-11-28T09:00:00Z\",\n  \"stale\": false,\n  \"exerciseData\": {\n    \"distanceMeters\": 1200,\n    \"durationSeconds\": 600,\n    \"lastExerciseAt\": \"2025-11-27T12:34:56Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/charging-status?vehicleId=NONEXISTENT",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["charging-status"],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "NONEXISTENT"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"errorCode\": \"NOT_FOUND\",\n  \"message\": \"Vehicle NONEXISTENT not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Fleet Status (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/charging-status?fleet=true&pageSize=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["charging-status"],
+              "query": [
+                {
+                  "key": "fleet",
+                  "value": "true",
+                  "description": "Set to true to retrieve all vehicles (paginated)"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50",
+                  "description": "Number of results per page (default 50, max 1000)"
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Optional pagination cursor from previous response"
+                }
+              ]
+            },
+            "description": "Get paginated list of all vehicle charging statuses. Useful for dashboard and bulk operations.\n\n**Success Response (200)**:\n```json\n{\n  \"vehicles\": [\n    {\n      \"vehicleId\": \"V12345\",\n      \"chargingState\": \"Charging\",\n      \"socPercent\": 78,\n      \"lastUpdated\": \"2025-11-28T09:00:00Z\",\n      \"stale\": false\n    },\n    ...\n  ],\n  \"pageSize\": 50,\n  \"nextCursor\": \"eyJ2aWQ6ICJWNTI...\" // optional, present if more results available\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK - Fleet List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/charging-status?fleet=true&pageSize=50",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["charging-status"],
+                  "query": [
+                    {
+                      "key": "fleet",
+                      "value": "true"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "50"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"vehicles\": [\n    {\n      \"vehicleId\": \"V12345\",\n      \"chargingState\": \"Charging\",\n      \"socPercent\": 78,\n      \"lastUpdated\": \"2025-11-28T09:00:00Z\",\n      \"stale\": false\n    },\n    {\n      \"vehicleId\": \"V12346\",\n      \"chargingState\": \"Idle\",\n      \"socPercent\": 45,\n      \"lastUpdated\": \"2025-11-28T08:30:00Z\",\n      \"stale\": false\n    }\n  ],\n  \"pageSize\": 50\n}"
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Post Charging Status",
-      "request": {
-        "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "x-api-key", "value": "{{api_key}}", "type": "text", "description": "API key header (if used)" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"exerciseData\": {\n    \"distanceMeters\": 1200,\n    \"durationSeconds\": 600,\n    \"lastExerciseAt\": \"2025-11-27T12:34:56Z\"\n  },\n  \"timestamp\": \"2025-11-28T09:00:00Z\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/charging-status",
-          "host": ["{{baseUrl}}"],
-          "path": ["charging-status"]
-        }
-      },
-      "response": [
+      "name": "POST /charging-status",
+      "item": [
         {
-          "name": "Example 200",
-          "status": "OK",
-          "code": 200,
-          "_body": "{ \"vehicleId\": \"V12345\", \"status\": \"ok\", \"lastUpdated\": \"2025-11-28T09:00:00Z\" }"
+          "name": "Update Charging Status (Full)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"exerciseData\": {\n    \"distanceMeters\": 1200,\n    \"durationSeconds\": 600,\n    \"lastExerciseAt\": \"2025-11-27T12:34:56Z\"\n  },\n  \"timestamp\": \"2025-11-28T09:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/charging-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["charging-status"]
+            },
+            "description": "Update vehicle charging status with full telemetry data (all optional fields included).\n\n**Required Fields**:\n- `vehicleId`: string, unique vehicle identifier\n- `chargingState`: enum (Charging|Idle|Complete|Error)\n- `socPercent`: number, 0-100\n\n**Optional Fields**:\n- `exerciseData`: object with distanceMeters, durationSeconds, lastExerciseAt\n- `timestamp`: ISO8601 string (defaults to server time if omitted)\n\n**Success Response (200)**:\n```json\n{\n  \"vehicleId\": \"V12345\",\n  \"status\": \"ok\",\n  \"lastUpdated\": \"2025-11-28T09:00:00Z\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK - Telemetry Persisted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"exerciseData\": {\n    \"distanceMeters\": 1200,\n    \"durationSeconds\": 600,\n    \"lastExerciseAt\": \"2025-11-27T12:34:56Z\"\n  },\n  \"timestamp\": \"2025-11-28T09:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/charging-status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["charging-status"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"vehicleId\": \"V12345\",\n  \"status\": \"ok\",\n  \"lastUpdated\": \"2025-11-28T09:00:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/charging-status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["charging-status"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"errorCode\": \"VALIDATION_ERROR\",\n  \"message\": \"Invalid POST request body\",\n  \"details\": {\n    \"errors\": [\n      \"vehicleId is required and must be a string\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Charging Status (Minimal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Idle\",\n  \"socPercent\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/charging-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["charging-status"]
+            },
+            "description": "Update vehicle status with only required fields (minimal payload)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Idle\",\n  \"socPercent\": 50\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/charging-status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["charging-status"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"vehicleId\": \"V12345\",\n  \"status\": \"ok\",\n  \"lastUpdated\": \"2025-11-28T10:15:00Z\"\n}"
+            }
+          ]
         }
       ]
     }
   ],
   "variable": [
-    { "key": "baseUrl", "value": "https://api.example.com" },
-    { "key": "api_key", "value": "" },
-    { "key": "vehicleId", "value": "V12345" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "test-api-key",
+      "type": "string",
+      "description": "API key for authentication (set to your actual key in production)"
+    },
+    {
+      "key": "vehicleId",
+      "value": "V12345",
+      "type": "string",
+      "description": "Example vehicle ID for requests"
+    }
   ]
 }
