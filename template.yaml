@@ -1,0 +1,104 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM template for EV Charging API (regional)
+
+Parameters:
+  VpcSubnetIds:
+    Type: String
+    Description: Comma-separated list of private subnet ids for Lambda VPC
+  VpcSecurityGroupIds:
+    Type: String
+    Description: Comma-separated list of security group ids for Lambdas
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: nodejs20.x
+    MemorySize: 512
+
+Resources:
+  ChargingFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Path: /
+      Policies:
+        - PolicyName: ChargingFunctionBasic
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:*:*:*
+              - Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - rds-db:connect
+                Resource: '*'
+
+  ChargingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ChargingFunction
+      Handler: src/handlers/chargingStatusHandler.handler
+      Role: !GetAtt ChargingFunctionRole.Arn
+      CodeUri: ./src
+      VpcConfig:
+        SecurityGroupIds: !Split [",", !Ref VpcSecurityGroupIds]
+        SubnetIds: !Split [",", !Ref VpcSubnetIds]
+      Events:
+        ChargingApi:
+          Type: Api
+          Properties:
+            Path: /charging-status
+            Method: any
+            RestApiId: !Ref ChargingApi
+
+  AuthorizerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ChargingAuthorizer
+      Handler: src/handlers/authorizer.handler
+      Role: !GetAtt ChargingFunctionRole.Arn
+      CodeUri: ./src
+      VpcConfig:
+        SecurityGroupIds: !Split [",", !Ref VpcSecurityGroupIds]
+        SubnetIds: !Split [",", !Ref VpcSubnetIds]
+
+  ChargingApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: ChargingApi
+      StageName: dev
+      Auth:
+        DefaultAuthorizer: LambdaAuthorizer
+        Authorizers:
+          LambdaAuthorizer:
+            FunctionArn: !GetAtt AuthorizerFunction.Arn
+            Identity:
+              Header: CIPtoken
+              ValidationExpression: ''
+      Cors:
+        AllowOrigins: '*'
+        AllowHeaders: 'Content-Type,CIPtoken,x-api-key'
+
+Outputs:
+  ApiUrl:
+    Description: "URL for the API stage"
+    Value: !Sub "https://${ChargingApi}.execute-api.${AWS::Region}.amazonaws.com/dev"
