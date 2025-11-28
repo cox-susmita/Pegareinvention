@@ -3,12 +3,12 @@
  */
 
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { handler } from '../chargingStatusHandler';
-import * as db from '../../lib/db';
-import { ChargingState, VehicleStatus } from '../../lib/validation';
+import { handler } from '../../../src/handlers/chargingStatusHandler';
+import * as db from '../../../src/lib/db';
+import { ChargingState, VehicleStatus } from '../../../src/lib/validation';
 
 // Mock the db module
-jest.mock('../../lib/db');
+jest.mock('../../../src/lib/db');
 
 describe('chargingStatusHandler - GET', () => {
   beforeEach(() => {
@@ -173,6 +173,6 @@ describe('chargingStatusHandler - GET', () => {
 
     const result = (await handler(event)) as APIGatewayProxyResult;
 
-    expect(result.headers['Content-Type']).toBe('application/json');
+    expect(result.headers?.['Content-Type']).toBe('application/json');
   });
 });

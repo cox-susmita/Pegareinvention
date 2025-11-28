@@ -32,6 +32,11 @@ jobs:
     - name: Build TypeScript
       run: npm run build --workspaces --if-present
     
+    - name: Run Lambda unit tests (Jest)
+      working-directory: src/functions
+      run: npm test -- --passWithNoTests --verbose
+      continue-on-error: true
+    
     - name: Run unit tests
       run: npm run test:unit --if-present
       continue-on-error: true
