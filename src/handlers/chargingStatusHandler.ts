@@ -15,14 +15,38 @@ import {
   lambdaResponse,
   handleError,
 } from '../lib/response';
+import { getConfig } from '../lib/awsClients';
 
 /**
  * Charging Status API Handler
  * Handles GET and POST requests for vehicle charging status and telemetry
+ * 
+ * Demonstrates AWS SDK v3 usage for accessing:
+ * - Environment variables and SSM parameters via getConfig()
+ * - API key validation (retrieved from SSM or env)
  */
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     console.log(`${event.httpMethod} ${event.path} - Query: ${JSON.stringify(event.queryStringParameters)}`);
+
+    // Retrieve API key from environment or SSM Parameter Store
+    // This demonstrates AWS SDK v3 usage (getConfig calls SSM if env var not found)
+    let apiKey: string;
+    try {
+      apiKey = await getConfig('API_KEY', '/pega-ev-charging/api-key');
+    } catch (err) {
+      console.warn('API_KEY not configured; requests will not be validated:', err);
+      apiKey = '';
+    }
+
+    // Validate API key header (if configured)
+    if (apiKey) {
+      const providedKey = event.headers['x-api-key'] || event.headers['X-Api-Key'];
+      if (!providedKey || providedKey !== apiKey) {
+        const error = buildValidationError('Unauthorized', ['Invalid or missing x-api-key header']);
+        return lambdaResponse(error.statusCode, error.body);
+      }
+    }
 
     // Handle GET /charging-status
     if (event.httpMethod === 'GET') {
