@@ -6,7 +6,6 @@
 
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
-import { S3Client } from '@aws-sdk/client-s3';
 import { RDSDataClient } from '@aws-sdk/client-rds-data';
 
 /**
@@ -21,7 +20,6 @@ interface AWSClientConfig {
  */
 let secretsManagerClient: SecretsManagerClient | null = null;
 let ssmClient: SSMClient | null = null;
-let s3Client: S3Client | null = null;
 let rdsDataClient: RDSDataClient | null = null;
 
 const config: AWSClientConfig = {
@@ -46,16 +44,6 @@ export function getSSMClient(): SSMClient {
     ssmClient = new SSMClient({ region: config.region });
   }
   return ssmClient;
-}
-
-/**
- * Get or create S3Client
- */
-export function getS3Client(): S3Client {
-  if (!s3Client) {
-    s3Client = new S3Client({ region: config.region });
-  }
-  return s3Client;
 }
 
 /**
@@ -161,10 +149,6 @@ export async function closeClients(): Promise<void> {
     if (ssmClient) {
       await ssmClient.destroy();
       ssmClient = null;
-    }
-    if (s3Client) {
-      await s3Client.destroy();
-      s3Client = null;
     }
     if (rdsDataClient) {
       await rdsDataClient.destroy();
