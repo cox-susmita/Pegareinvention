@@ -92,6 +92,9 @@
       - [ ] T048 [P] Create a small logger wrapper with structured JSON output in `src/lib/logger.ts`
       - [ ] T049 [P] Add request correlation ID middleware/utility in `src/lib/correlation.ts` and wire into handlers
       - [ ] T050 [P] Add tracing initialization boilerplate (X-Ray/OTel) in `src/lib/tracing.ts`
+      - [ ] T054 [P] Add AWS SDK v3 (JavaScript) guidance and tasks: update Lambdas to use modular `@aws-sdk/*` clients (SecretsManagerClient, SSMClient, RDSDataClient/Client, S3Client if needed) and document DI patterns in `specs/001-ev-charging-api/quickstart.md`
+      - [ ] T055 [P] Add package and CI updates to include AWS SDK v3: add dependencies to `src/functions/package.json`, update build/pack scripts and `.github/workflows/build.yml` to ensure SDK modules are bundled correctly for Lambda
+      - [ ] T056 Update `src/handlers/chargingStatusHandler.ts` and `src/lib/db.ts` to use the AWS SDK v3 clients for secrets/config retrieval (Secrets Manager / AppConfig/SSM) with lazy client creation and explicit region/credential wiring
       - [ ] T051 [P] Add local dev `env` and sample file `config/.env.example` with DB and `API_KEY` env placeholders
       - [ ] T052 [P] Add a lightweight script to run handlers locally (build + start) in `package.json` scripts at repo root (e.g., `npm run dev:local`)
 
