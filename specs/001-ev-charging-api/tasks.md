@@ -39,18 +39,18 @@
    -- US1: Query vehicle charging status (Priority: P1)
 
    - [X] T011 [US1] Implement GET logic in `src/handlers/chargingStatusHandler.ts` to support `GET /charging-status?vehicleId={id}` and `?fleet=true`
-   - [ ] T012 [US1] Create DB read query and index for latest vehicle summary in `src/lib/db.ts` and database migration SQL in `specs/001-ev-charging-api/data-model.md`
-   - [ ] T013 [US1] Add contract test for GET in `tests/playwright/tests/getChargingStatus.spec.js` and map to OpenAPI in `specs/001-ev-charging-api/contracts/openapi.yaml`
-   - [ ] T014 [US1] Add Postman example for GET request in `postman/getChargingStatus.postman_collection.json` (ensure `api_key`/`CIPtoken` variables are used)
-   - [ ] T015 [US1] Integration: Deploy SAM stack (or run locally) and verify `GET` returns expected shape; record test run in `specs/001-ev-charging-api/quickstart.md`
+   - [X] T012 [US1] Create DB read query and index for latest vehicle summary in `src/lib/db.ts` and database migration SQL in `specs/001-ev-charging-api/data-model.md`
+   - [X] T013 [US1] Add contract test for GET in `tests/playwright/tests/getChargingStatus.spec.js` and map to OpenAPI in `specs/001-ev-charging-api/contracts/openapi.yaml`
+   - [X] T014 [US1] Add Postman example for GET request in `postman/getChargingStatus.postman_collection.json` (ensure `api_key`/`CIPtoken` variables are used)
+   - [X] T015 [US1] Integration: Deploy SAM stack (or run locally) and verify `GET` returns expected shape; record test run in `specs/001-ev-charging-api/quickstart.md`
 
    -- US2: Update vehicle charging / exercise data (Priority: P1)
 
    - [X] T016 [US2] Implement POST logic and validation in `src/handlers/chargingStatusHandler.ts` (persist telemetry)
-   - [ ] T017 [US2] Create DB write path / migration SQL for `fact_vehicle_telemetry` and `dim_vehicle` in `specs/001-ev-charging-api/data-model.md`
-   - [ ] T018 [US2] Add unit tests for validation and business logic in `tests/unit/handlers/chargingStatusHandler.spec.ts`
-   - [ ] T019 [US2] Add Playwright test for POST+GET flow in `tests/playwright/tests/getChargingStatus.spec.js`
-   - [ ] T020 [US2] Update Postman collection with POST example payload in `postman/getChargingStatus.postman_collection.json`
+   - [X] T017 [US2] Create DB write path / migration SQL for `fact_vehicle_telemetry` and `dim_vehicle` in `specs/001-ev-charging-api/data-model.md`
+   - [X] T018 [US2] Add unit tests for validation and business logic in `tests/unit/handlers/chargingStatusHandler.spec.ts`
+   - [X] T019 [US2] Add Playwright test for POST+GET flow in `tests/playwright/tests/getChargingStatus.spec.js`
+   - [X] T020 [US2] Update Postman collection with POST example payload in `postman/getChargingStatus.postman_collection.json`
 
    -- US3: Bulk retrieval for dashboard (Priority: P2)
 
@@ -69,7 +69,7 @@
       - [ ] T034 [US1] Add a local handler adapter to run Lambda handler as Express route in `src/lib/localAdapter.ts`
       - [X] T035 [US1] Add unit tests for GET handler logic in `tests/unit/handlers/chargingStatusHandler.get.spec.ts`
       - [ ] T036 [US1] Add an integration test that runs the handler locally and verifies response shape in `tests/integration/getChargingStatus.integration.spec.js`
-      - [ ] T037 [P] [US1] Create SQL migration file for read index in `sql/migrations/V1__create_vehicle_summary_index.sql`
+      - [X] T037 [P] [US1] Create SQL migration file for read index in `sql/migrations/V1__create_vehicle_summary_index.sql`
 
       -- US2: Update vehicle charging / exercise data (Priority: P1) — subtasks for T016/T017/T018
 
@@ -78,14 +78,14 @@
       - [ ] T040 [US2] Add DB write wrapper and transaction helper in `src/lib/db.ts` (function: `upsertVehicleTelemetryTx`)
       - [X] T041 [US2] Add unit tests for POST validation and DB-write logic in `tests/unit/handlers/chargingStatusHandler.post.spec.ts`
       - [ ] T042 [US2] Add integration test for POST then GET flow in `tests/integration/post_then_get.integration.spec.js` (can be run against local server or deployed stage)
-      - [ ] T043 [P] [US2] Create SQL migration files for `fact_vehicle_telemetry` and `dim_vehicle` in `sql/migrations/V1__create_telemetry_tables.sql`
+      - [X] T043 [P] [US2] Create SQL migration files for `fact_vehicle_telemetry` and `dim_vehicle` in `sql/migrations/V1__create_telemetry_tables.sql`
 
       -- US3: Bulk retrieval for dashboard (Priority: P2) — subtasks for T021/T022/T023
 
       - [ ] T044 [US3] Implement pagination helpers and cursor encoding in `src/lib/pagination.ts`
       - [ ] T045 [US3] Add fleet-query endpoint unit tests in `tests/unit/handlers/chargingStatusHandler.fleet.spec.ts`
       - [ ] T046 [US3] Add integration/contract Playwright test for fleet listing with pagination in `tests/playwright/tests/getChargingStatus.fleet.spec.js`
-      - [ ] T047 [P] [US3] Add migration and index SQL to support efficient bulk queries in `sql/migrations/V2__add_fleet_indexes.sql`
+      - [X] T047 [P] [US3] Add migration and index SQL to support efficient bulk queries in `sql/migrations/V2__add_fleet_indexes.sql`
 
       Cross-cutting developer subtasks (expand T002-T005, T024-T027)
 
