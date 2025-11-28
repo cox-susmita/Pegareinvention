@@ -1,0 +1,124 @@
+openapi: 3.0.3
+info:
+  title: EV Charging Status API
+  version: 1.0.0
+  description: API for querying and posting EV charging status and exercise data
+servers:
+  - url: https://{apiHost}
+    variables:
+      apiHost:
+        default: api.example.com
+paths:
+  /charging-status:
+    get:
+      summary: Get charging status for a single vehicle or fleet
+      parameters:
+        - in: query
+          name: vehicleId
+          schema:
+            type: string
+        - in: query
+          name: fleet
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleStatusResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Post charging and exercise telemetry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleTelemetry'
+      responses:
+        '200':
+          description: Accepted and stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    CIPtokenAuth:
+      type: apiKey
+      in: header
+      name: CIPtoken
+  schemas:
+    VehicleTelemetry:
+      type: object
+      required:
+        - vehicleId
+        - chargingState
+        - socPercent
+      properties:
+        vehicleId:
+          type: string
+        chargingState:
+          type: string
+          enum: [Charging, Idle, Complete, Error]
+        socPercent:
+          type: integer
+        exerciseData:
+          type: object
+          properties:
+            distanceMeters:
+              type: integer
+            durationSeconds:
+              type: integer
+            lastExerciseAt:
+              type: string
+              format: date-time
+        timestamp:
+          type: string
+          format: date-time
+    VehicleStatusResponse:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+        chargingState:
+          type: string
+        socPercent:
+          type: integer
+        lastUpdated:
+          type: string
+          format: date-time
+        exerciseData:
+          $ref: '#/components/schemas/VehicleTelemetry'
+    PostResponse:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+        status:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      properties:
+        errorCode:
+          type: string
+        message:
+          type: string
+security:
+  - CIPtokenAuth: []
