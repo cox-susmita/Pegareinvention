@@ -46,7 +46,7 @@
 
    -- US2: Update vehicle charging / exercise data (Priority: P1)
 
-   - [ ] T016 [US2] Implement POST logic and validation in `src/handlers/chargingStatusHandler.ts` (persist telemetry)
+   - [X] T016 [US2] Implement POST logic and validation in `src/handlers/chargingStatusHandler.ts` (persist telemetry)
    - [ ] T017 [US2] Create DB write path / migration SQL for `fact_vehicle_telemetry` and `dim_vehicle` in `specs/001-ev-charging-api/data-model.md`
    - [ ] T018 [US2] Add unit tests for validation and business logic in `tests/unit/handlers/chargingStatusHandler.spec.ts`
    - [ ] T019 [US2] Add Playwright test for POST+GET flow in `tests/playwright/tests/getChargingStatus.spec.js`
@@ -76,7 +76,7 @@
       - [X] T038 [P] [US2] Add schema validation for POST payload in `src/lib/validation.ts` (extend T032)
       - [X] T039 [US2] Implement POST validation + error responses in `src/handlers/chargingStatusHandler.ts`
       - [ ] T040 [US2] Add DB write wrapper and transaction helper in `src/lib/db.ts` (function: `upsertVehicleTelemetryTx`)
-      - [ ] T041 [US2] Add unit tests for POST validation and DB-write logic in `tests/unit/handlers/chargingStatusHandler.post.spec.ts`
+      - [X] T041 [US2] Add unit tests for POST validation and DB-write logic in `tests/unit/handlers/chargingStatusHandler.post.spec.ts`
       - [ ] T042 [US2] Add integration test for POST then GET flow in `tests/integration/post_then_get.integration.spec.js` (can be run against local server or deployed stage)
       - [ ] T043 [P] [US2] Create SQL migration files for `fact_vehicle_telemetry` and `dim_vehicle` in `sql/migrations/V1__create_telemetry_tables.sql`
 
