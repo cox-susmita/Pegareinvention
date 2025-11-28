@@ -53,7 +53,7 @@ export async function getVehicleStatus(vehicleId?: string): Promise<any> {
   }
 }
 
-export async function upsertVehicleTelemetry(payload: any): Promise<{ lastUpdated: string }> {
+export async function upsertVehicleTelemetry(payload: any): Promise<{ vehicleId: string; lastUpdated: string }> {
   const client = await connectClient();
   const now = new Date().toISOString();
 
@@ -69,17 +69,18 @@ export async function upsertVehicleTelemetry(payload: any): Promise<{ lastUpdate
       last_exercise_at: payload.exerciseData?.lastExerciseAt
     };
     inMemory.set(payload.vehicleId, v);
-    return { lastUpdated: v.last_updated! };
+    return { vehicleId: payload.vehicleId, lastUpdated: v.last_updated! };
   }
 
   try {
     // Insert as a new telemetry row (simple append). In real design you might upsert a summary table.
+    const lastUpdated = payload.timestamp || now;
     await client.query(
       `INSERT INTO fact_vehicle_telemetry (vehicle_id, ev_charge_status, soc_percent, distance_meters, duration_seconds, last_exercise_at, last_updated)
        VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [payload.vehicleId, payload.chargingState, payload.socPercent, payload.exerciseData?.distanceMeters || null, payload.exerciseData?.durationSeconds || null, payload.exerciseData?.lastExerciseAt || null, payload.timestamp || now]
+      [payload.vehicleId, payload.chargingState, payload.socPercent, payload.exerciseData?.distanceMeters || null, payload.exerciseData?.durationSeconds || null, payload.exerciseData?.lastExerciseAt || null, lastUpdated]
     );
-    return { lastUpdated: now };
+    return { vehicleId: payload.vehicleId, lastUpdated };
   } finally {
     await client.end();
   }

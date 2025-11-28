@@ -3,12 +3,17 @@
     "target": "ES2022",
     "module": "CommonJS",
     "lib": ["es2022"],
-    "outDir": "dist",
-    "rootDir": "src",
+    "outDir": "../../dist",
+    "rootDir": "../",
     "strict": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "sourceMap": true,
+    "noImplicitAny": false,
+    "moduleResolution": "node"
   },
-  "include": ["src/**/*"]
+  "include": ["../handlers/**/*", "../lib/**/*"]
 }

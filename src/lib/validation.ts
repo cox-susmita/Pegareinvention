@@ -144,7 +144,7 @@ export function validatePostRequest(body: unknown): PostChargingStatusRequest {
     errors.push('socPercent is required and must be a number');
   }
 
-  if (obj.socPercent !== undefined && (obj.socPercent < 0 || obj.socPercent > 100)) {
+  if (obj.socPercent !== undefined && typeof obj.socPercent === 'number' && (obj.socPercent < 0 || obj.socPercent > 100)) {
     errors.push('socPercent must be between 0 and 100');
   }
 
