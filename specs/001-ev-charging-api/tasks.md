@@ -38,7 +38,7 @@
 
    -- US1: Query vehicle charging status (Priority: P1)
 
-   - [ ] T011 [US1] Implement GET logic in `src/handlers/chargingStatusHandler.ts` to support `GET /charging-status?vehicleId={id}` and `?fleet=true`
+   - [X] T011 [US1] Implement GET logic in `src/handlers/chargingStatusHandler.ts` to support `GET /charging-status?vehicleId={id}` and `?fleet=true`
    - [ ] T012 [US1] Create DB read query and index for latest vehicle summary in `src/lib/db.ts` and database migration SQL in `specs/001-ev-charging-api/data-model.md`
    - [ ] T013 [US1] Add contract test for GET in `tests/playwright/tests/getChargingStatus.spec.js` and map to OpenAPI in `specs/001-ev-charging-api/contracts/openapi.yaml`
    - [ ] T014 [US1] Add Postman example for GET request in `postman/getChargingStatus.postman_collection.json` (ensure `api_key`/`CIPtoken` variables are used)
@@ -64,17 +64,17 @@
 
       -- US1: Query vehicle charging status (Priority: P1) — subtasks for T011/T012/T013
 
-      - [ ] T032 [P] [US1] Add schema definitions for request and response shapes in `src/lib/validation.ts`
-      - [ ] T033 [US1] Implement response mapping and error mapping helpers in `src/lib/response.ts`
+      - [X] T032 [P] [US1] Add schema definitions for request and response shapes in `src/lib/validation.ts`
+      - [X] T033 [US1] Implement response mapping and error mapping helpers in `src/lib/response.ts`
       - [ ] T034 [US1] Add a local handler adapter to run Lambda handler as Express route in `src/lib/localAdapter.ts`
-      - [ ] T035 [US1] Add unit tests for GET handler logic in `tests/unit/handlers/chargingStatusHandler.get.spec.ts`
+      - [X] T035 [US1] Add unit tests for GET handler logic in `tests/unit/handlers/chargingStatusHandler.get.spec.ts`
       - [ ] T036 [US1] Add an integration test that runs the handler locally and verifies response shape in `tests/integration/getChargingStatus.integration.spec.js`
       - [ ] T037 [P] [US1] Create SQL migration file for read index in `sql/migrations/V1__create_vehicle_summary_index.sql`
 
       -- US2: Update vehicle charging / exercise data (Priority: P1) — subtasks for T016/T017/T018
 
-      - [ ] T038 [P] [US2] Add schema validation for POST payload in `src/lib/validation.ts` (extend T032)
-      - [ ] T039 [US2] Implement POST validation + error responses in `src/handlers/chargingStatusHandler.ts`
+      - [X] T038 [P] [US2] Add schema validation for POST payload in `src/lib/validation.ts` (extend T032)
+      - [X] T039 [US2] Implement POST validation + error responses in `src/handlers/chargingStatusHandler.ts`
       - [ ] T040 [US2] Add DB write wrapper and transaction helper in `src/lib/db.ts` (function: `upsertVehicleTelemetryTx`)
       - [ ] T041 [US2] Add unit tests for POST validation and DB-write logic in `tests/unit/handlers/chargingStatusHandler.post.spec.ts`
       - [ ] T042 [US2] Add integration test for POST then GET flow in `tests/integration/post_then_get.integration.spec.js` (can be run against local server or deployed stage)
