@@ -1,0 +1,5 @@
+{
+  "rallyBaseUrl": "https://rally.example.com",
+  "apiKey": "REPLACE_WITH_YOUR_RALLY_MCP_API_KEY",
+  "projectId": "REPLACE_WITH_PROJECT_ID"
+}

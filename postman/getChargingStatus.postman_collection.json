@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "Pegareinvention - Charging API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.1",
+    "description": "Collection for GET/POST charging-status and exercise data. Includes examples and required headers/variables."
+  },
+  "item": [
+    {
+      "name": "Get Charging Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "x-api-key", "value": "{{api_key}}", "type": "text", "description": "API key header (if used)" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/charging-status?vehicleId={{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["charging-status"],
+          "query": [
+            { "key": "vehicleId", "value": "{{vehicleId}}" }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Example 200",
+          "originalRequest": {},
+          "status": "OK",
+          "code": 200,
+          "_body": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"lastUpdated\": \"2025-11-28T09:00:00Z\",\n  \"exerciseData\": { \"distanceMeters\": 1200, \"durationSeconds\": 600, \"lastExerciseAt\": \"2025-11-27T12:34:56Z\" }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Post Charging Status",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key", "value": "{{api_key}}", "type": "text", "description": "API key header (if used)" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleId\": \"V12345\",\n  \"chargingState\": \"Charging\",\n  \"socPercent\": 78,\n  \"exerciseData\": {\n    \"distanceMeters\": 1200,\n    \"durationSeconds\": 600,\n    \"lastExerciseAt\": \"2025-11-27T12:34:56Z\"\n  },\n  \"timestamp\": \"2025-11-28T09:00:00Z\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/charging-status",
+          "host": ["{{baseUrl}}"],
+          "path": ["charging-status"]
+        }
+      },
+      "response": [
+        {
+          "name": "Example 200",
+          "status": "OK",
+          "code": 200,
+          "_body": "{ \"vehicleId\": \"V12345\", \"status\": \"ok\", \"lastUpdated\": \"2025-11-28T09:00:00Z\" }"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "https://api.example.com" },
+    { "key": "api_key", "value": "" },
+    { "key": "vehicleId", "value": "V12345" }
+  ]
+}
