@@ -52,6 +52,14 @@ description: "Task list template for feature implementation"
 - [ ] T002 Initialize [language] project with [framework] dependencies
 - [ ] T003 [P] Configure linting and formatting tools
 
+Additional setup tasks (conformance to constitution):
+
+- [ ] T003a Configure CI pipeline with linting, unit test runner, and security
+  / cost scanning steps
+- [ ] T003b Add Infrastructure-as-Code scaffolding (CloudFormation/CDK/Terraform)
+- [ ] T003c Configure observability defaults: structured logging, metric
+  collection, and tracing placeholders
+
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)

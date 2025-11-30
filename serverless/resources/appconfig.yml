@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: AppConfig resources placeholder for Pegareinvention
+Resources:
+  EVAppConfigApplication:
+    Type: AWS::AppConfig::Application
+    Properties:
+      Name: "pega-ev-appconfig"
+      Description: "Application configuration for EV Charging service"
+
+  EVAppConfigEnvironment:
+    Type: AWS::AppConfig::Environment
+    Properties:
+      ApplicationId: !Ref EVAppConfigApplication
+      Name: "dev-environment"
+      Description: "Development environment"
+
+  EVAppConfigProfile:
+    Type: AWS::AppConfig::ConfigurationProfile
+    Properties:
+      ApplicationId: !Ref EVAppConfigApplication
+      Name: "default-config"
+      LocationUri: "hosted"
+      Description: "Default configuration profile hosted in AppConfig"
+
+  EVAppConfigHostedVersion:
+    Type: AWS::AppConfig::HostedConfigurationVersion
+    Properties:
+      ApplicationId: !Ref EVAppConfigApplication
+      ConfigurationProfileId: !Ref EVAppConfigProfile
+      Content: '{"sampleFlag": true}'
+      ContentType: "application/json"
+
+  EVAppConfigDeploymentStrategy:
+    Type: AWS::AppConfig::DeploymentStrategy
+    Properties:
+      Name: "Immediate"
+      DeploymentDurationInMinutes: 0
+      GrowthFactor: 100
+      ReplicateTo: NONE
+
+Outputs:
+  AppConfigApplicationId:
+    Value: !Ref EVAppConfigApplication
+  AppConfigEnvironmentId:
+    Value: !Ref EVAppConfigEnvironment
+  AppConfigProfileId:
+    Value: !Ref EVAppConfigProfile

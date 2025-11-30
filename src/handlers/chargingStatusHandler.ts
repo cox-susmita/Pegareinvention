@@ -87,7 +87,7 @@ async function handleGet(event: APIGatewayProxyEvent): Promise<APIGatewayProxyRe
       const response = buildGetResponse(vehicleStatus);
       return lambdaResponse(response.statusCode, response.body);
     }
-
+//===============================================
     // Fleet query with pagination
     if (request.fleet) {
       // TODO: Implement fleet query with pagination (T021-T022)
@@ -95,6 +95,7 @@ async function handleGet(event: APIGatewayProxyEvent): Promise<APIGatewayProxyRe
       const response = buildFleetResponse([], request.pageSize || 50);
       return lambdaResponse(response.statusCode, response.body);
     }
+//===============================================
 
     // Fallback (should not reach here due to validation)
     const error = buildInternalError('Invalid query parameters');
@@ -133,7 +134,7 @@ async function handlePost(event: APIGatewayProxyEvent): Promise<APIGatewayProxyR
 
     const request = validatePostRequest(body);
 
-    // Persist telemetry
+    // Persist telemetry//Body needs to be parsed and validated//Susmita
     const result = await upsertVehicleTelemetry({
       vehicleId: request.vehicleId,
       chargingState: request.chargingState,

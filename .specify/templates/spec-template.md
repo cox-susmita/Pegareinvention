@@ -90,6 +90,19 @@
 - **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
 - **FR-005**: System MUST [behavior, e.g., "log all security events"]
 
+### Non-Functional & Cloud Requirements (MANDATORY)
+
+- **NFR-001 (Performance)**: For each user-facing endpoint or service, define
+  measurable performance targets (p95/p99 latency, throughput) or declare
+  N/A if not applicable.
+- **NFR-002 (Observability)**: Define required logs, metrics, and tracing for
+  the feature; include alerting thresholds for production-impacting signals.
+- **NFR-003 (Cloud & Security)**: If deploying to AWS, include the IaC
+  module path, IAM considerations, encryption requirements, and backup/DR
+  objectives. All designs MUST conform with the project's AWS Well-Architected
+  expectations or document an approved exception.
+
+
 *Example of marking unclear requirements:*
 
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]

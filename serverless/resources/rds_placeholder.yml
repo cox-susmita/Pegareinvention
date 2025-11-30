@@ -1,0 +1,17 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Placeholder resources for Aurora PostgreSQL (configure cluster externally for production)
+Resources:
+  # NOTE: This is a placeholder. Creating an Aurora cluster requires additional
+  # parameters (engine mode, subnet groups, parameter groups, etc.). For real
+  # deployments, use a dedicated RDS CloudFormation/Terraform module.
+  EVDBClusterPlaceholder:
+    Type: AWS::RDS::DBCluster
+    Properties:
+      Engine: aurora-postgresql
+      DBClusterIdentifier: "pega-ev-aurora-cluster"
+      MasterUsername: "REPLACE"
+      MasterUserPassword: "REPLACE"
+
+Outputs:
+  DBClusterIdentifier:
+    Value: !Ref EVDBClusterPlaceholder

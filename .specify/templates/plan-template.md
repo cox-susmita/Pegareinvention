@@ -30,8 +30,21 @@
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+Constitution Check (automated and manual items to validate against
+`.specify/memory/constitution.md`):
 
-[Gates determined based on constitution file]
+- Code Quality: repository linting and formatting configured; public API
+  contracts documented.
+- Testing: unit/integration test harness present and runnable in CI.
+- UX: any user-facing changes reference design tokens and accessibility
+  guidelines or include an exception justification.
+- Performance: proposed targets (p95/p99, throughput) are defined for
+  critical endpoints or marked N/A.
+- Cloud: any AWS resources include IaC paths and notes on IAM, encryption,
+  backups, and cost estimate.
+
+Projects MUST document any deviations with a remediation plan before Phase 1
+complete.
 
 ## Project Structure
 

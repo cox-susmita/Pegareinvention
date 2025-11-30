@@ -1,0 +1,344 @@
+# CloudWatch Alarms and Dashboard CloudFormation Template
+
+This template defines CloudWatch alarms and dashboard for production monitoring.
+
+## Parameters
+
+```yaml
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment stage
+  
+  AlertEmail:
+    Type: String
+    Description: Email address for CloudWatch alarm notifications
+  
+  LambdaFunctionName:
+    Type: String
+    Default: pega-ev-charging-api
+    Description: Lambda function name for monitoring
+  
+  RDSDBInstanceIdentifier:
+    Type: String
+    Description: RDS DB instance identifier
+  
+  ApiGatewayName:
+    Type: String
+    Description: API Gateway name or resource name
+```
+
+## Resources
+
+### SNS Topic for Alarms
+
+```yaml
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub 'pega-ev-charging-alerts-${Stage}'
+      DisplayName: 'Pega EV Charging Platform Alerts'
+      Subscription:
+        - Endpoint: !Ref AlertEmail
+          Protocol: email
+
+  AlertTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref AlertTopic
+      PolicyText:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: SNS:Publish
+            Resource: !GetAtt AlertTopic.TopicArn
+```
+
+### Lambda Error Rate Alarm
+
+```yaml
+  LambdaErrorRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'pega-ev-charging-error-rate-${Stage}'
+      AlarmDescription: 'Alert when Lambda error rate exceeds 5%'
+      MetricName: Errors
+      Namespace: AWS/Lambda
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref LambdaFunctionName
+      AlarmActions:
+        - !Ref AlertTopic
+      TreatMissingData: notBreaching
+```
+
+### Lambda Latency (p99) Alarm
+
+```yaml
+  LambdaLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'pega-ev-charging-latency-p99-${Stage}'
+      AlarmDescription: 'Alert when p99 latency exceeds 1 second'
+      MetricName: Duration
+      Namespace: AWS/Lambda
+      ExtendedStatistic: 'p99'
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 1000
+      ComparisonOperator: GreaterThanThreshold
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref LambdaFunctionName
+      AlarmActions:
+        - !Ref AlertTopic
+      TreatMissingData: notBreaching
+```
+
+### RDS CPU Utilization Alarm
+
+```yaml
+  RDSHighCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'pega-ev-charging-rds-high-cpu-${Stage}'
+      AlarmDescription: 'Alert when RDS CPU utilization exceeds 80%'
+      MetricName: CPUUtilization
+      Namespace: AWS/RDS
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref RDSDBInstanceIdentifier
+      AlarmActions:
+        - !Ref AlertTopic
+      TreatMissingData: notBreaching
+```
+
+### RDS Connection Count Alarm
+
+```yaml
+  RDSConnectionCountAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'pega-ev-charging-rds-connections-${Stage}'
+      AlarmDescription: 'Alert when database connections are high'
+      MetricName: DatabaseConnections
+      Namespace: AWS/RDS
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref RDSDBInstanceIdentifier
+      AlarmActions:
+        - !Ref AlertTopic
+      TreatMissingData: notBreaching
+```
+
+### API Gateway 5XX Error Alarm
+
+```yaml
+  APIGateway5xxErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'pega-ev-charging-api-5xx-${Stage}'
+      AlarmDescription: 'Alert on API Gateway 5XX errors'
+      MetricName: 5XXError
+      Namespace: AWS/ApiGateway
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Dimensions:
+        - Name: ApiName
+          Value: !Ref ApiGatewayName
+      AlarmActions:
+        - !Ref AlertTopic
+      TreatMissingData: notBreaching
+```
+
+### CloudWatch Dashboard
+
+```yaml
+  MonitoringDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub 'pega-ev-charging-${Stage}'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "properties": {
+                "metrics": [
+                  [ "AWS/Lambda", "Invocations", { "stat": "Sum" } ],
+                  [ ".", "Errors", { "stat": "Sum" } ],
+                  [ ".", "Duration", { "stat": "p99" } ],
+                  [ ".", "ConcurrentExecutions", { "stat": "Maximum" } ]
+                ],
+                "period": 300,
+                "stat": "Average",
+                "region": "${AWS::Region}",
+                "title": "Lambda Performance",
+                "yAxis": {
+                  "left": {
+                    "min": 0
+                  }
+                }
+              }
+            },
+            {
+              "type": "metric",
+              "properties": {
+                "metrics": [
+                  [ "AWS/ApiGateway", "Count", { "stat": "Sum" } ],
+                  [ ".", "4XXError", { "stat": "Sum" } ],
+                  [ ".", "5XXError", { "stat": "Sum" } ],
+                  [ ".", "Latency", { "stat": "Average" } ]
+                ],
+                "period": 300,
+                "stat": "Average",
+                "region": "${AWS::Region}",
+                "title": "API Gateway Metrics"
+              }
+            },
+            {
+              "type": "metric",
+              "properties": {
+                "metrics": [
+                  [ "AWS/RDS", "CPUUtilization" ],
+                  [ ".", "DatabaseConnections" ],
+                  [ ".", "ReadLatency" ],
+                  [ ".", "WriteLatency" ]
+                ],
+                "period": 300,
+                "stat": "Average",
+                "region": "${AWS::Region}",
+                "title": "RDS Aurora Database"
+              }
+            }
+          ]
+        }
+```
+
+## Outputs
+
+```yaml
+Outputs:
+  AlertTopicArn:
+    Description: SNS Topic ARN for alarms
+    Value: !GetAtt AlertTopic.TopicArn
+    Export:
+      Name: !Sub 'pega-ev-charging-alerts-${Stage}'
+
+  DashboardUrl:
+    Description: CloudWatch Dashboard URL
+    Value: !Sub 'https://console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=pega-ev-charging-${Stage}'
+
+  LambdaErrorRateAlarmName:
+    Description: Lambda error rate alarm name
+    Value: !Ref LambdaErrorRateAlarm
+
+  LambdaLatencyAlarmName:
+    Description: Lambda latency alarm name
+    Value: !Ref LambdaLatencyAlarm
+
+  RDSHighCpuAlarmName:
+    Description: RDS CPU utilization alarm name
+    Value: !Ref RDSHighCpuAlarm
+
+  RDSConnectionCountAlarmName:
+    Description: RDS connection count alarm name
+    Value: !Ref RDSConnectionCountAlarm
+
+  APIGateway5xxErrorAlarmName:
+    Description: API Gateway 5XX error alarm name
+    Value: !Ref APIGateway5xxErrorAlarm
+```
+
+## Deployment Instructions
+
+### Option 1: Deploy via AWS CLI
+
+```bash
+# Validate template
+aws cloudformation validate-template \
+  --template-body file://cloudwatch-alarms.yaml
+
+# Create stack
+aws cloudformation create-stack \
+  --stack-name pega-ev-charging-monitoring-prod \
+  --template-body file://cloudwatch-alarms.yaml \
+  --parameters \
+    ParameterKey=Stage,ParameterValue=prod \
+    ParameterKey=AlertEmail,ParameterValue=alerts@pega.com \
+    ParameterKey=LambdaFunctionName,ParameterValue=pega-ev-charging-api \
+    ParameterKey=RDSDBInstanceIdentifier,ParameterValue=pega-ev-charging-db \
+    ParameterKey=ApiGatewayName,ParameterValue=pega-ev-charging-api \
+  --region us-east-1
+
+# Wait for stack creation
+aws cloudformation wait stack-create-complete \
+  --stack-name pega-ev-charging-monitoring-prod
+
+# Describe stack (view outputs)
+aws cloudformation describe-stacks \
+  --stack-name pega-ev-charging-monitoring-prod \
+  --query 'Stacks[0].Outputs'
+```
+
+### Option 2: Deploy via Serverless Framework
+
+Add to `serverless.yml`:
+```yaml
+resources:
+  Resources:
+    MonitoringStack:
+      Type: AWS::CloudFormation::Stack
+      Properties:
+        TemplateURL: https://s3.amazonaws.com/bucket/cloudwatch-alarms.yaml
+        Parameters:
+          Stage: ${self:provider.stage}
+          AlertEmail: alerts@pega.com
+          LambdaFunctionName: ${self:functions.chargingApi.name}
+```
+
+### Verify Deployment
+
+1. Check SNS Topic: `aws sns list-subscriptions | grep pega-ev-charging`
+2. Verify Alarms: `aws cloudwatch describe-alarms | grep pega-ev-charging`
+3. Open Dashboard: View in AWS Console → CloudWatch → Dashboards
+4. Confirm Email Subscription: Check email for SNS confirmation
+
+## Maintenance
+
+- **Weekly**: Review alarm history and adjust thresholds based on baseline performance
+- **Monthly**: Analyze logs for patterns, update dashboards with new metrics
+- **Quarterly**: Conduct alarm testing (trigger test alarms, verify notification flow)
+- **Annually**: Review cost and optimize alarm configuration
+
+## References
+
+- [CloudFormation User Guide](https://docs.aws.amazon.com/cloudformation/)
+- [CloudWatch Alarms Documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html)

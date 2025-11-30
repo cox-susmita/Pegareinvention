@@ -1,0 +1,90 @@
+service: pega-ev-charging
+frameworkVersion: '3'
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: dev
+  timeout: 30
+  environment:
+    NODE_OPTIONS: "--enable-source-maps"
+    RDS_CLUSTER_ARN: ${ssm:/pega/ev/rds/clusterArn~true, ''}
+    RDS_SECRET_ARN: ${ssm:/pega/ev/rds/secretArn~true, ''}
+    RDS_DB_NAME: ${ssm:/pega/ev/rds/dbName~true, 'pega_ev'}
+    APPCONFIG_APPLICATION_ID: ${ssm:/pega/ev/appconfig/appId~true, ''}
+    APPCONFIG_ENVIRONMENT_ID: ${ssm:/pega/ev/appconfig/envId~true, ''}
+    APPCONFIG_PROFILE_ID: ${ssm:/pega/ev/appconfig/profileId~true, ''}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - ssm:GetParameter
+            - ssm:GetParameters
+            - ssm:GetParametersByPath
+          Resource: "arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/*"
+        - Effect: Allow
+          Action:
+            - secretsmanager:GetSecretValue
+          Resource: "arn:aws:secretsmanager:${self:provider.region}:${aws:accountId}:secret:pega/ev/*"
+        - Effect: Allow
+          Action:
+            - appconfigdata:GetLatestConfiguration
+            - appconfigdata:StartConfigurationSession
+          Resource: "*"
+        - Effect: Allow
+          Action:
+            - rds-data:ExecuteStatement
+            - rds-data:BatchExecuteStatement
+            - rds-data:BeginTransaction
+            - rds-data:CommitTransaction
+            - rds-data:RollbackTransaction
+          Resource:
+            - "arn:aws:rds:${self:provider.region}:${aws:accountId}:cluster:*"
+            - "arn:aws:rds:${self:provider.region}:${aws:accountId}:db:*"
+        - Effect: Allow
+          Action:
+            - ec2:CreateNetworkInterface
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DeleteNetworkInterface
+          Resource: "*"
+
+functions:
+  chargingApi:
+    handler: dist/handler.handler
+    events:
+      - httpApi:
+          path: /charging/status
+          method: GET
+          authorizer:
+            name: cipAuthorizer
+      - httpApi:
+          path: /charging/exercise
+          method: POST
+          authorizer:
+            name: cipAuthorizer
+
+  cipAuthorizer:
+    handler: dist/authorizer.authorizer
+
+package:
+  individually: true
+
+plugins:
+  - serverless-deploy-script
+
+custom:
+  nodeVersion: 18
+  vpc:
+    # Provide subnetIds and securityGroupIds at deploy-time via variables or parameter store
+    subnetIds: ${ssm:/myapp/vpc/subnetIds~true, '[]'}
+    securityGroupIds: ${ssm:/myapp/vpc/securityGroupIds~true, '[]'}
+
+resources:
+  - ${file(serverless/resources/appconfig.yml)}
+  - ${file(serverless/resources/secrets.yml)}
+  - ${file(serverless/resources/rds_placeholder.yml)}
+
+# Notes:
+# - This Serverless config targets Node.js (TypeScript source compiled to `dist/`).
+# - Update `custom.vpc` with real subnet and security group IDs before deploying real VPC-enabled Lambdas.

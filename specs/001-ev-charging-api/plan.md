@@ -7,7 +7,7 @@
 
 ## Summary
 
-Implement a serverless AWS backend providing `GET` and `POST` endpoints for EV charging status and exercise telemetry. The implementation uses Node.js (TypeScript) Lambdas deployed to AWS Lambda running in a VPC, fronted by API Gateway (regional). A Lambda Authorizer will validate `CIPtoken` header values. Configuration will be managed by AWS AppConfig and secrets via Secrets Manager or SSM. Persistent telemetry and the star-schema fact tables will be stored in Aurora PostgreSQL.
+[Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
 
@@ -17,15 +17,15 @@ Implement a serverless AWS backend providing `GET` and `POST` endpoints for EV c
   the iteration process.
 -->
 
-**Language/Version**: Node.js LTS (recommend Node 20.x or latest LTS at implementation), TypeScript 5.x
-**Primary Dependencies**: `@aws-sdk/client-ssm`, `@aws-sdk/client-appconfig`, `@aws-sdk/client-secrets-manager`, `pg` (node-postgres), optional `@aws-sdk/client-rds-data` if using Data API, Playwright for tests
-**Storage**: Aurora PostgreSQL (star schema), Secrets Manager / SSM for secrets/config
-**Testing**: `@playwright/test` for API tests, unit tests with `jest` or `vitest` for Lambda business logic
-**Target Platform**: AWS Lambda (regional) running Node.js on Amazon Linux 2
-**Project Type**: Backend API (serverless functions) with tests and developer tooling
-**Performance Goals**: p95 single-vehicle GET under 500ms for normal load; p95 bulk GET < 1s for first page
-**Constraints**: Lambdas in VPC must account for ENI provisioning; use RDS Proxy or Data API to manage DB connections
-**Scale/Scope**: Initially small warehouse scale (tens to low hundreds of vehicles); design for graceful scale up using RDS Proxy
+**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
+**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
+**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
+**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: [single/web/mobile - determines source structure]  
+**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
+**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
+**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
 
@@ -33,13 +33,18 @@ Implement a serverless AWS backend providing `GET` and `POST` endpoints for EV c
 Constitution Check (automated and manual items to validate against
 `.specify/memory/constitution.md`):
 
-- Code Quality: Ensure TypeScript linting (`eslint`), formatting (`prettier`), and build step in CI. Public API documented via OpenAPI (`specs/.../contracts/openapi.yaml`).
-- Testing: Playwright contract tests present; add unit tests for Lambda handlers and CI job to run lint → unit tests → integration tests.
-- UX: API response shapes documented in OpenAPI; error messages include error codes and actionable guidance per constitution.
-- Performance: p95 latency targets defined above; include perf tests in CI for critical endpoints later.
-- Cloud: Provide IaC (CloudFormation / SAM / CDK) paths during implementation; document IAM role least-privilege for Lambda, API Gateway, RDS access, and secrets access; encrypt secrets and DB at rest.
+- Code Quality: repository linting and formatting configured; public API
+  contracts documented.
+- Testing: unit/integration test harness present and runnable in CI.
+- UX: any user-facing changes reference design tokens and accessibility
+  guidelines or include an exception justification.
+- Performance: proposed targets (p95/p99, throughput) are defined for
+  critical endpoints or marked N/A.
+- Cloud: any AWS resources include IaC paths and notes on IAM, encryption,
+  backups, and cost estimate.
 
-All deviations must be documented; the design follows AWS Well-Architected practices and will include IAM notes and backup recommendations in the implementation tasks.
+Projects MUST document any deviations with a remediation plan before Phase 1
+complete.
 
 ## Project Structure
 
@@ -99,32 +104,8 @@ ios/ or android/
 └── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
 
-**Structure Decision**: Use single backend project under `src/` containing TypeScript Lambdas and related modules. Tests live under `tests/` with `playwright` and unit test subfolders.
-
-Concrete layout (partial):
-
-``text
-src/
-  handlers/
-    chargingStatusHandler.ts  # handles GET/POST /charging-status
-    authorizer.ts             # Lambda authorizer validating CIPtoken
-  lib/
-    db/
-      index.ts                # DB pool and helpers using pg and RDS Proxy
-    config/
-      appconfig.ts            # AppConfig client helpers
-  types/
-    index.ts
-  infra/
-    template.yml              # SAM / CloudFormation or CDK entrypoint (not committed here)
-
-tests/
-  playwright/
-    getChargingStatus.spec.ts
-  unit/
-    handlers/
-```
-
+**Structure Decision**: [Document the selected structure and reference the real
+directories captured above]
 
 ## Complexity Tracking
 

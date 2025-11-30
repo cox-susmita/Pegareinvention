@@ -1,0 +1,41 @@
+name: CI Build & Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install dependencies
+        run: npm install
+      - name: Run linter
+        run: npm run lint --if-present
+      - name: Build
+        run: npm run build
+      - name: Run unit tests
+        run: npm run test --if-present
+      - name: Run Playwright tests
+        run: |
+          cd tests/playwright
+          npm install
+          npx playwright install
+          npm test
+        env:
+          BASE_URL: http://localhost:3000
+          CIPTOKEN: test-token
+      - name: Security scan (placeholder)
+        run: echo "TODO: Add security scan (npm audit, snyk, etc.)"
+      - name: Cost scan (placeholder)
+        run: echo "TODO: Add cost estimation for AWS resources"
